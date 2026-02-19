@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Convite Discord</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at top, #111 0%, #000 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+    }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: #2b2d31;
+      color: white;
+      padding: 30px;
+      border-radius: 14px;
+      width: 340px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0,0,0,0.6);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin-bottom: 10px;
+      background: #000;
+    }
+
+    .invite {
+      font-size: 13px;
+      color: #b5bac1;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-size: 22px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      font-size: 13px;
+      color: #b5bac1;
+      margin: 15px 0;
+    }
+
+    .btn {
+      display: block;
+      background: #5865f2;
+      color: white;
+      padding: 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #4752c4;
+    }
+  </style>
+</head>
+
+<body>
+
+<canvas id="snow"></canvas>
+
+<div class="card">
+  <img id="icon" class="logo" />
+  <p class="invite">Convite para entrar no servidor</p>
+  <h1 id="name">Carregando...</h1>
+
+  <div class="stats">
+    <span id="online">🟢 -- online</span>
+    <span id="members">👥 -- membros</span>
+  </div>
+
+  <a id="invite" class="btn" target="_blank">
+    Aceitar convite
+  </a>
+</div>
+
+<script>
+  /* ====== DISCORD INVITE ====== */
+  const INVITE_CODE = "4JvtRVEM98";
+
+  fetch(`https://discord.com/api/v9/invites/${INVITE_CODE}?with_counts=true`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("name").innerText =
+        data.guild.name;
+
+      document.getElementById("online").innerText =
+        `🟢 ${data.approximate_presence_count} online`;
+
+      document.getElementById("members").innerText =
+        `👥 ${data.approximate_member_count} membros`;
+
+      document.getElementById("invite").href =
+        `https://discord.gg/${INVITE_CODE}`;
+
+      if (data.guild.icon) {
+        document.getElementById("icon").src =
+          `https://cdn.discordapp.com/icons/${data.guild.id}/${data.guild.icon}.png`;
+      }
+    })
+    .catch(() => {
+      document.getElementById("name").innerText =
+        "Erro ao carregar servidor";
+    });
+
+  /* ====== NEVE ====== */
+  const canvas = document.getElementById("snow");
+  const ctx = canvas.getContext("2d");
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const snowflakes = Array.from({ length: 140 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2 + 1,
+    d: Math.random() + 0.5
+  }));
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.beginPath();
+
+    for (const f of snowflakes) {
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    }
+
+    ctx.fill();
+
+    for (const f of snowflakes) {
+      f.y += f.d;
+      if (f.y > canvas.height) {
+        f.y = 0;
+        f.x = Math.random() * canvas.width;
+      }
+    }
+
+    requestAnimationFrame(drawSnow);
+  }
+
+  drawSnow();
+</script>
+
+</body>
+</html>
